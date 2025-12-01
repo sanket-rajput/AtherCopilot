@@ -1,0 +1,309 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Aether Co-Pilot application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "clerkId": {
+          "type": "string",
+          "description": "Clerk ID associated with the user for authentication."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "clerkId",
+        "email"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a chat message within the Cognitive Memory Core.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat message."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who sent the message. (Relationship: User 1:N ChatMessage)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the chat message."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the message was sent.",
+          "format": "date-time"
+        },
+        "isUserMessage": {
+          "type": "boolean",
+          "description": "Indicates whether the message was sent by the user or the AI assistant."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Identifier for the session of the chat message. (Relationship: Session 1:N ChatMessage)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "content",
+        "createdAt",
+        "isUserMessage"
+      ]
+    },
+    "Session": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Session",
+      "type": "object",
+      "description": "Represents a chat session with the AI assistant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the session."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who started the session. (Relationship: User 1:N Session)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the session started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the session ended. Null if the session is ongoing.",
+          "format": "date-time"
+        },
+        "sessionName": {
+          "type": "string",
+          "description": "The name of the session given by the user."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "startTime"
+      ]
+    },
+    "CodeSnippet": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CodeSnippet",
+      "type": "object",
+      "description": "Represents a generated code snippet from Quantum CodeForge™.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the code snippet."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who generated the code. (Relationship: User 1:N CodeSnippet)"
+        },
+        "code": {
+          "type": "string",
+          "description": "The generated code snippet."
+        },
+        "language": {
+          "type": "string",
+          "description": "The programming language of the code snippet."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the code snippet was generated.",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of what the code snippet does."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "code",
+        "language",
+        "createdAt"
+      ]
+    },
+    "StudyNote": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StudyNote",
+      "type": "object",
+      "description": "Represents a study note created within Knowledge Navigator™.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the study note."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who created the note. (Relationship: User 1:N StudyNote)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the study note (e.g., summary, answers)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the study note was created.",
+          "format": "date-time"
+        },
+        "sourceDocument": {
+          "type": "string",
+          "description": "URI of the document that the study note is based on.",
+          "format": "uri"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags for the study note",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "content",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership is enforced.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/sessions/{sessionId}",
+        "definition": {
+          "entityName": "Session",
+          "schema": {
+            "$ref": "#/backend/entities/Session"
+          },
+          "description": "Stores chat sessions for each user. Path-based ownership ensures only the user can access their sessions.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for the chat session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/sessions/{sessionId}/messages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages within a session. Continues the path-based ownership from sessions.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "sessionId",
+              "description": "The unique identifier for the chat session."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the chat message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/codeSnippets/{codeSnippetId}",
+        "definition": {
+          "entityName": "CodeSnippet",
+          "schema": {
+            "$ref": "#/backend/entities/CodeSnippet"
+          },
+          "description": "Stores code snippets generated by the user. Ensures only the user can access their code snippets.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "codeSnippetId",
+              "description": "The unique identifier for the code snippet."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/studyNotes/{studyNoteId}",
+        "definition": {
+          "entityName": "StudyNote",
+          "schema": {
+            "$ref": "#/backend/entities/StudyNote"
+          },
+          "description": "Stores study notes created by the user. Ensures only the user can access their study notes.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "studyNoteId",
+              "description": "The unique identifier for the study note."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure security, scalability, and ease of debugging, adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are not Filters). It leverages structural segregation and access modeling for enhanced security.\n\n**Authorization Independence:** This is achieved by using path-based ownership for user-specific data and avoiding hierarchical `get()` calls in security rules.  The `userId` is embedded within the path itself (e.g., `/users/{userId}/sessions/{sessionId}`), making authorization rules simple and independent of parent document data. This ensures atomic operations and simplifies debugging.\n\n**Clarity of Intent:** The structure uses clear, semantic naming conventions for collections and documents.  The paths clearly indicate ownership and relationships between entities.\n\n**DBAC (No Custom Claims):** User roles and permissions are managed implicitly through the data structure, eliminating the need for custom claims. Authorization relies solely on `request.auth.uid` and the path structure.\n\n**QAPs (Rules are not Filters):** Structural segregation is used to ensure secure `list` operations.  Each collection is designed with a homogeneous security posture, avoiding the need to filter based on document content in security rules. For example, user-owned sessions are stored under `/users/{userId}/sessions`, ensuring that only the user can list their own sessions.\n\n**Invariants:** The structure supports the integrity of ownership, timestamps, and denormalized data.  Timestamps (`createdAt`, `updatedAt`) are included in relevant entities to track changes.  Ownership is enforced through path-based access control.\n\n\n**Explanation of Paths**\n\n*   **/users/{userId}**: Stores user profiles. This is the root for user-specific data, enabling path-based ownership.\n*   **/users/{userId}/sessions/{sessionId}**: Stores chat sessions for each user. Path-based ownership ensures only the user can access their sessions.\n*   **/users/{userId}/sessions/{sessionId}/messages/{messageId}**: Stores chat messages within a session. Continues the path-based ownership from sessions.\n*   **/users/{userId}/codeSnippets/{codeSnippetId}**: Stores code snippets generated by the user. Ensures only the user can access their code snippets.\n*   **/users/{userId}/studyNotes/{studyNoteId}**: Stores study notes created by the user. Ensures only the user can access their study notes."
+  }
+}
