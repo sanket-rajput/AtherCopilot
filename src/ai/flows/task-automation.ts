@@ -44,9 +44,9 @@ const automateTaskPrompt = ai.definePrompt({
   Task Description: {{{taskDescription}}}
 
   Automation Script:
-  ```script
+  \`\`\`script
   {{automationScript}}
-  ```
+  \`\`\`
 
   Explanation:
   {{explanation}}`,
