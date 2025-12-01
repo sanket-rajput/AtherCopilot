@@ -100,6 +100,7 @@ export default function CodeGeneratorPage() {
     if (codeSnippet) {
       navigator.clipboard.writeText(codeSnippet)
       setHasCopied(true)
+      toast({ title: 'Code copied to clipboard!' })
       setTimeout(() => setHasCopied(false), 2000)
     }
   }

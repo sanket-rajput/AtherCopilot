@@ -53,6 +53,7 @@ export default function TaskAutomationPage() {
     if (result?.automationScript) {
       navigator.clipboard.writeText(removeMarkdown(result.automationScript))
       setHasCopied(true)
+      toast({ title: 'Script copied to clipboard!' })
       setTimeout(() => setHasCopied(false), 2000)
     }
   }
@@ -121,6 +122,7 @@ export default function TaskAutomationPage() {
           <Card className='animate-in fade-in-50'>
             <CardHeader>
               <CardTitle>Explanation</CardTitle>
+              <CardDescription>An explanation of how the script works.</CardDescription>
             </CardHeader>
             <CardContent>
               {isLoading && (
