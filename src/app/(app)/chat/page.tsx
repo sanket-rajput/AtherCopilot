@@ -97,7 +97,8 @@ export default function ChatPage() {
     const sessionsCollection = collection(firestore, `users/${user.uid}/sessions`);
     const newSession = {
       startTime: serverTimestamp(),
-      sessionName: `New Chat ${sessions ? sessions.length + 1 : 1}`
+      sessionName: `New Chat ${sessions ? sessions.length + 1 : 1}`,
+      userId: user.uid,
     };
     const docRef = await addDocumentNonBlocking(sessionsCollection, newSession);
     if (docRef) {
