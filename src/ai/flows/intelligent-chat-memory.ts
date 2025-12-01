@@ -21,7 +21,7 @@ const IntelligentChatMemoryInputSchema = z.object({
 export type IntelligentChatMemoryInput = z.infer<typeof IntelligentChatMemoryInputSchema>;
 
 const IntelligentChatMemoryOutputSchema = z.object({
-  response: z.string().describe('The AI assistant\'s response to the user message.'),
+  response: z.string().describe("The AI assistant's response to the user message."),
 });
 export type IntelligentChatMemoryOutput = z.infer<typeof IntelligentChatMemoryOutputSchema>;
 
@@ -37,13 +37,13 @@ const prompt = ai.definePrompt({
 
 Chat History:
 {{#each chatHistory}}
-  {{#if (eq role \"user\")}}User: {{content}}{{/if}}
-  {{#if (eq role \"assistant\")}}Assistant: {{content}}{{/if}}
+  {{#if (this.role == 'user')}}User: {{content}}{{/if}}
+  {{#if (this.role == 'assistant')}}Assistant: {{content}}{{/if}}
 {{/each}}
 
 Current Message: {{message}}
 
-Response:`, // Updated prompt to include chat history
+Response:`,
 });
 
 const intelligentChatMemoryFlow = ai.defineFlow(
