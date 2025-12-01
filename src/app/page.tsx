@@ -9,18 +9,34 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Logo } from '@/components/logo'
 import { useRouter } from 'next/navigation'
+import { useAuth, initiateAnonymousSignIn, useUser } from '@/firebase'
+import { useEffect } from 'react'
 
 export default function LoginPage() {
   const router = useRouter()
+  const auth = useAuth()
+  const { user, isUserLoading } = useUser()
+
+  useEffect(() => {
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [user, router]);
+
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
-    // Mock login logic
-    router.push('/dashboard')
+    initiateAnonymousSignIn(auth);
+  }
+  
+  if (isUserLoading || user) {
+    return (
+       <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4 overflow-hidden">
+        <Logo className="h-16 w-16 animate-pulse" />
+      </main>
+    )
   }
 
   return (
@@ -38,36 +54,15 @@ export default function LoginPage() {
 
       <Card className="relative z-10 mt-8 w-full max-w-sm bg-card/80 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Secure Login</CardTitle>
+          <CardTitle className="text-2xl">Anonymous Login</CardTitle>
           <CardDescription>
-            Enter your credentials to access your co-pilot.
+            Sign in anonymously to start chatting.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
-          <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-                defaultValue="demo@aether.com"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                defaultValue="password"
-              />
-            </div>
-          </CardContent>
           <CardFooter>
             <Button type="submit" className="w-full" variant="default">
-              Sign In
+              Sign In Anonymously
             </Button>
           </CardFooter>
         </form>
