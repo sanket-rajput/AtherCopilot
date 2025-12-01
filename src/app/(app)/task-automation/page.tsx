@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
-import { Loader2 } from 'lucide-react'
+import { Check, Copy, Loader2 } from 'lucide-react'
 import { useState } from 'react'
 
 const removeMarkdown = (text: string) => {
@@ -17,6 +17,7 @@ export default function TaskAutomationPage() {
   const [taskDescription, setTaskDescription] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<AutomateTaskOutput | null>(null)
+  const [hasCopied, setHasCopied] = useState(false)
   const { toast } = useToast()
 
   const handleGenerateScript = async (e: React.FormEvent) => {
@@ -32,6 +33,7 @@ export default function TaskAutomationPage() {
 
     setIsLoading(true)
     setResult(null)
+    setHasCopied(false)
     try {
       const response = await automateTask({ taskDescription })
       setResult(response)
@@ -44,6 +46,14 @@ export default function TaskAutomationPage() {
       })
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleCopy = () => {
+    if (result?.automationScript) {
+      navigator.clipboard.writeText(removeMarkdown(result.automationScript))
+      setHasCopied(true)
+      setTimeout(() => setHasCopied(false), 2000)
     }
   }
 
@@ -76,7 +86,7 @@ export default function TaskAutomationPage() {
           </CardContent>
         </Card>
         <div className="space-y-6">
-          <Card>
+          <Card className="relative">
             <CardHeader>
               <CardTitle>Automation Script</CardTitle>
             </CardHeader>
@@ -97,6 +107,16 @@ export default function TaskAutomationPage() {
                 </div>
               )}
             </CardContent>
+             {result?.automationScript && (
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute top-4 right-4 text-muted-foreground"
+                    onClick={handleCopy}
+                >
+                    {hasCopied ? <Check /> : <Copy />}
+                </Button>
+             )}
           </Card>
           <Card className='animate-in fade-in-50'>
             <CardHeader>

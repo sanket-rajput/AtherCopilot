@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
-import { Loader2, Mic, StopCircle } from 'lucide-react'
+import { Check, Copy, Loader2, Mic, StopCircle } from 'lucide-react'
 import React, { useEffect, useState, useRef } from 'react'
 
 const removeMarkdown = (text: string) => {
@@ -18,6 +18,7 @@ export default function CodeGeneratorPage() {
   const [transcript, setTranscript] = useState('')
   const [codeSnippet, setCodeSnippet] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [hasCopied, setHasCopied] = useState(false)
   const { toast } = useToast()
 
   const recognitionRef = useRef<SpeechRecognition | null>(null)
@@ -79,6 +80,7 @@ export default function CodeGeneratorPage() {
     }
     setIsLoading(true)
     setCodeSnippet('')
+    setHasCopied(false)
     try {
       const result = await generateCodeSnippet({ voiceCommand: transcript })
       setCodeSnippet(removeMarkdown(result.codeSnippet))
@@ -91,6 +93,14 @@ export default function CodeGeneratorPage() {
       })
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleCopy = () => {
+    if (codeSnippet) {
+      navigator.clipboard.writeText(codeSnippet)
+      setHasCopied(true)
+      setTimeout(() => setHasCopied(false), 2000)
     }
   }
 
@@ -133,7 +143,7 @@ export default function CodeGeneratorPage() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="relative">
           <CardHeader>
             <CardTitle>Generated Code</CardTitle>
           </CardHeader>
@@ -154,6 +164,16 @@ export default function CodeGeneratorPage() {
               </div>
             )}
           </CardContent>
+           {codeSnippet && (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="absolute top-4 right-4 text-muted-foreground"
+              onClick={handleCopy}
+            >
+              {hasCopied ? <Check /> : <Copy />}
+            </Button>
+          )}
         </Card>
       </div>
     </div>
