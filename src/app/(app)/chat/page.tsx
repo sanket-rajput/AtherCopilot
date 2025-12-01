@@ -37,12 +37,13 @@ export default function ChatPage() {
     if (!input.trim() || isLoading) return
 
     const userMessage: Message = { role: 'user', content: input }
-    setMessages((prev) => [...prev, userMessage])
+    const newMessages = [...messages, userMessage]
+    setMessages(newMessages)
     setInput('')
     setIsLoading(true)
 
     try {
-      const chatHistory: IntelligentChatMemoryInput['chatHistory'] = messages.map(
+      const chatHistory: IntelligentChatMemoryInput['chatHistory'] = newMessages.slice(0, -1).map(
         (msg) => ({
           role: msg.role,
           content: msg.content,
